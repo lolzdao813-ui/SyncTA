@@ -1855,8 +1855,11 @@
     const queue = [...stagedFiles];
     const versionCounters = {};
     userFiles.forEach(x => {
-      const n = (x.data.name || '').replace(/\.[^.]+$/, '').trim().toLowerCase();
-      versionCounters[n] = (versionCounters[n] || 0) + 1;
+      const key = baseNameOf(x.data.name);
+      if (!key) return;
+      const currentVersion = Number(x.data.version || 1);
+      versionCounters[key] = Math.max(versionCounters[key] || 0, currentVersion);
+      versionCounters[key + '__count'] = (versionCounters[key + '__count'] || 0) + 1;
     });
     let done = 0, failed = 0;
 
@@ -1868,9 +1871,13 @@
         });
         const ext = file.name.split('.').pop().toUpperCase();
         const sizeLabel = (file.size / (1024*1024)).toFixed(1) + ' MB';
-        const baseName = file.name.replace(/\.[^.]+$/, '').trim().toLowerCase();
-        versionCounters[baseName] = (versionCounters[baseName] || 0) + 1;
-        const version = versionCounters[baseName];
+        const baseName = baseNameOf(file.name);
+        const version = Math.max(
+          versionCounters[baseName] || 0,
+          versionCounters[baseName + '__count'] || 0
+        ) + 1;
+        versionCounters[baseName] = version;
+        versionCounters[baseName + '__count'] = version;
         const prevFile = findPreviousFile(file.name, version);
 
 const newFile = {
@@ -2031,14 +2038,26 @@ if (prevFile) {
 const ANALYZE_API_URL = 'http://localhost:5000'; // ganti ke URL Render setelah deploy
 
 function baseNameOf(name) {
-  return (name || '').replace(/\.[^.]+$/, '').trim().toLowerCase();
+  return (name || '')
+    .replace(/(?:\.(?:docx?|pdf|txt|md))+$/i, '')
+    .replace(/\s*\(repaired\)\s*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
 }
 
 function findPreviousFile(name, version, excludeId) {
   const base = baseNameOf(name);
   const found = userFiles
-    .filter(x => x.id !== excludeId && baseNameOf(x.data.name) === base && (x.data.version || 1) < version)
-    .sort((a, b) => (b.data.version || 1) - (a.data.version || 1))[0];
+    .filter(x =>
+      x.id !== excludeId &&
+      baseNameOf(x.data.name) === base &&
+      Number(x.data.version || 1) < Number(version || 1)
+    )
+    .sort((a, b) =>
+      (Number(b.data.version || 1) - Number(a.data.version || 1)) ||
+      (Number(b.data.createdAt || 0) - Number(a.data.createdAt || 0))
+    )[0];
   return found ? found.data : null;
 }
 
@@ -2048,22 +2067,43 @@ async function analyzeChanges(newId, newFile, prevFile) {
   try {
     await window.fb.updateDoc(ref, { analysisStatus: 'processing', analysisError: '' });
     const token = await window.fb.auth.currentUser.getIdToken();
-    const res = await fetch(ANALYZE_API_URL + '/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-      body: JSON.stringify({
-        newUrl: newFile.url, newName: newFile.name,
-        prevUrl: prevFile.url, prevName: prevFile.name
-      })
-    });
-    const out = await res.json().catch(() => ({}));
+    const payload = {
+      newUrl: newFile.url, newName: newFile.name,
+      prevUrl: prevFile.url, prevName: prevFile.name
+    };
+    let res = null;
+    let out = {};
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        res = await fetch(ANALYZE_API_URL + '/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify(payload)
+        });
+        out = await res.json().catch(() => ({}));
+        if (res.ok || (res.status >= 400 && res.status < 500)) break;
+      } catch (fetchError) {
+        if (attempt === 3) throw fetchError;
+      }
+      if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 1500));
+    }
     if (!res.ok) throw new Error(out.error || ('HTTP ' + res.status));
+    const diffLines = Array.isArray(out.diff_lines) ? out.diff_lines : [];
+    const diffStats = out.stats || { added: 0, removed: 0 };
+    const apiSummary = typeof out.summary === 'string' ? out.summary.trim() : '';
+    const summary = apiSummary || (
+      diffLines.length
+        ? `Analisis selesai: ${diffStats.added || 0} kalimat ditambahkan dan ${diffStats.removed || 0} kalimat dihapus. Buka detail perubahan untuk melihat rinciannya.`
+        : 'Tidak ada perubahan teks dari versi sebelumnya.'
+    );
+
     await window.fb.updateDoc(ref, {
       analysisStatus: 'done',
-      changeSummary: out.summary || '',
-      diffStats: out.stats || null,
-      diffLines: out.diff_lines || [],
-      prevVersion: prevFile.version || 1
+      changeSummary: summary,
+      diffStats,
+      diffLines,
+      prevVersion: prevFile.version || 1,
+      analysisError: ''
     });
   } catch (e) {
     console.error('Analisis gagal:', e);
@@ -2097,7 +2137,7 @@ function renderChangeBlock(id, data) {
       <span class="text-[11px] font-semibold text-brand-teal">Perubahan dari v${data.prevVersion || '?'}</span>
       <span class="text-[10px] text-slate-500 font-mono">+${s.added || 0} / -${s.removed || 0} kalimat</span>
     </div>
-    ${data.changeSummary ? `<p class="text-xs text-slate-300 mt-1.5 whitespace-pre-wrap leading-relaxed">${escapeHtml(data.changeSummary)}</p>` : ''}
+    <p class="text-xs text-slate-300 mt-1.5 whitespace-pre-wrap leading-relaxed">${escapeHtml(data.changeSummary || (lines ? 'Perubahan teks terdeteksi. Buka detail perubahan untuk melihat rinciannya.' : 'Tidak ada perubahan teks dari versi sebelumnya.'))}</p>
     ${lines ? `<details class="mt-2"><summary class="text-[11px] text-slate-400 cursor-pointer hover:text-white">Lihat detail perubahan</summary><div class="mt-2 max-h-64 overflow-auto font-mono text-[11px] rounded-md">${lines}</div></details>` : ''}
   </div>`;
 }
