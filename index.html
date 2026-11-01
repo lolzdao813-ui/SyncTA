@@ -1871,10 +1871,34 @@
         const baseName = file.name.replace(/\.[^.]+$/, '').trim().toLowerCase();
         versionCounters[baseName] = (versionCounters[baseName] || 0) + 1;
         const version = versionCounters[baseName];
-        await window.fb.addDoc(window.fb.collection(window.fb.db, 'files'), {
-          owner: currentUser.uid, name: file.name, ext, size: sizeLabel, category, bab, status, version, priority, deadline,
-          url: data.secure_url, publicId: data.public_id, note: notes, createdAt: Date.now()
-        });
+        const prevFile = findPreviousFile(file.name, version);
+
+const newFile = {
+  owner: currentUser.uid,
+  name: file.name,
+  ext,
+  size: sizeLabel,
+  category,
+  bab,
+  status,
+  version,
+  priority,
+  deadline,
+  url: data.secure_url,
+  publicId: data.public_id,
+  note: notes,
+  createdAt: Date.now()
+};
+
+const docRef = await window.fb.addDoc(
+  window.fb.collection(window.fb.db, 'files'),
+  newFile
+);
+
+// Analisis hanya dijalankan jika ditemukan versi sebelumnya.
+if (prevFile) {
+  analyzeChanges(docRef.id, newFile, prevFile);
+}
       } catch (e) {
         failed++;
         notifyFeedback('Gagal unggah "' + file.name + '": ' + e.message, 'error');
