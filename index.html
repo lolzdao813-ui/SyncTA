@@ -1894,7 +1894,8 @@ const newFile = {
   url: data.secure_url,
   publicId: data.public_id,
   note: notes,
-  createdAt: Date.now()
+  createdAt: Date.now(),
+  ...(prevFile ? { analysisStatus: 'processing', analysisError: '', prevVersion: Number(prevFile.version || 1) } : {})
 };
 
 const docRef = await window.fb.addDoc(
@@ -2036,6 +2037,8 @@ if (prevFile) {
 
 // ====== Analisis perubahan antar versi (backend Python) ======
 const ANALYZE_API_URL = 'http://localhost:5000'; // ganti ke URL Render setelah deploy
+// Mencegah dokumen yang sama dianalisis berulang kali ketika listener Firestore memicu render.
+const analysisInFlight = new Set();
 
 function baseNameOf(name) {
   return (name || '')
@@ -2062,10 +2065,15 @@ function findPreviousFile(name, version, excludeId) {
 }
 
 async function analyzeChanges(newId, newFile, prevFile) {
-  if (!ANALYZE_API_URL || !prevFile) return;
+  if (!ANALYZE_API_URL || !prevFile || !newId || analysisInFlight.has(newId)) return;
+  analysisInFlight.add(newId);
   const ref = window.fb.doc(window.fb.db, 'files', newId);
   try {
-    await window.fb.updateDoc(ref, { analysisStatus: 'processing', analysisError: '' });
+    await window.fb.updateDoc(ref, {
+      analysisStatus: 'processing',
+      analysisError: '',
+      prevVersion: Number(prevFile.version || 1)
+    });
     const token = await window.fb.auth.currentUser.getIdToken();
     const payload = {
       newUrl: newFile.url, newName: newFile.name,
@@ -2109,7 +2117,19 @@ async function analyzeChanges(newId, newFile, prevFile) {
     console.error('Analisis gagal:', e);
     window.fb.updateDoc(ref, { analysisStatus: 'error', analysisError: String(e.message || e) })
       .catch(err => console.error('Gagal menyimpan status error:', err));
+  } finally {
+    analysisInFlight.delete(newId);
   }
+}
+
+// Memproses ulang versi yang sudah telanjur tersimpan tanpa ringkasan.
+// Ini membuat v3 dan versi lama lainnya ikut diperbaiki saat halaman Riwayat dibuka.
+function analyzeMissingVersionSummaries(docs) {
+  docs.forEach(({ id, data }) => {
+    if (Number(data.version || 1) <= 1 || data.analysisStatus) return;
+    const previous = findPreviousFile(data.name, data.version || 1, id);
+    if (previous) analyzeChanges(id, data, previous);
+  });
 }
 
 function retryAnalysis(id) {
@@ -2171,6 +2191,7 @@ function renderSharedViewer() {
       snapshot.forEach(d => docs.push({ id: d.id, data: d.data() }));
       docs.sort((a,b) => b.data.createdAt - a.data.createdAt);
       userFiles = docs;
+      analyzeMissingVersionSummaries(docs);
       updateProgressBimbingan();
       updateDashboardSummary();
       renderActivityTimeline();
