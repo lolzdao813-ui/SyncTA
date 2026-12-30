@@ -2036,7 +2036,7 @@ if (prevFile) {
   }
 
 // ====== Analisis perubahan antar versi (backend Python) ======
-const ANALYZE_API_URL = (window.SYNCTA_CONFIG?.apiBaseUrl || (['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:5000' : '')).replace(/\/+$/, ''); // isi apiBaseUrl setelah backend online
+const ANALYZE_API_URL = (window.SYNCTA_CONFIG?.apiBaseUrl || (['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:5000' : 'https://sync-ta-backend-public-u6pu.vercel.app')).replace(/\/+$/, '');
 // Mencegah dokumen yang sama dianalisis berulang kali ketika listener Firestore memicu render.
 const analysisInFlight = new Set();
 
