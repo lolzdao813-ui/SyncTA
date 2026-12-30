@@ -2131,9 +2131,19 @@ async function analyzeChanges(newId, newFile, prevFile) {
 // Ini membuat v3 dan versi lama lainnya ikut diperbaiki saat halaman Riwayat dibuka.
 function analyzeMissingVersionSummaries(docs) {
   docs.forEach(({ id, data }) => {
-    if (Number(data.version || 1) <= 1 || data.analysisStatus) return;
+    if (Number(data.version || 1) <= 1) return;
     const previous = findPreviousFile(data.name, data.version || 1, id);
-    if (previous) analyzeChanges(id, data, previous);
+    if (!previous) return;
+
+    // Retry automatically only for the obsolete "backend not configured"
+    // status written by the earlier frontend build. Other errors remain manual.
+    const staleConfigError =
+      data.analysisStatus === 'error' &&
+      String(data.analysisError || '').includes('Backend perbandingan belum dikonfigurasi');
+
+    if (!data.analysisStatus || staleConfigError) {
+      analyzeChanges(id, data, previous);
+    }
   });
 }
 
