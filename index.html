@@ -416,6 +416,10 @@
       <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h12a2 2 0 012 2v15H6a2 2 0 01-2-2V5z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
       <span>Daftar Pustaka</span>
     </button>
+    <button type="button" id="sb-tools" class="sb-btn" onclick="goSidebar('tools')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.4 2.4-3-3z"/><path d="M5 5l2-2 4 4-2 2z"/></svg>
+      <span>Tools</span>
+    </button>
 
     <div id="sb-admin-wrap" class="hidden">
       <div class="sb-label">Sistem</div>
@@ -1003,6 +1007,32 @@
     </div>
 
 
+    <!-- ===== TAB: TOOLS ===== -->
+    <div id="tab-content-tools" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <section class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-10 h-10 rounded-xl bg-brand-teal/10 border border-brand-teal/20 text-brand-teal flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.4 2.4-3-3z"/></svg>
+          </div>
+          <div><h1 class="text-2xl font-extrabold text-white">Tools</h1><p class="text-xs text-slate-400 mt-1">Peralatan bantu untuk pengelolaan dokumen Tugas Akhir.</p></div>
+        </div>
+      </section>
+      <section class="bg-brand-card border border-brand-border rounded-2xl p-5 sm:p-6 shadow-lg max-w-2xl">
+        <div class="flex items-center gap-2 mb-2">
+          <svg class="w-5 h-5 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M9 13h8M9 17h8"/></svg>
+          <h2 class="text-base font-bold text-white">Word ke PDF</h2>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">Ubah dokumen .docx menjadi tampilan siap cetak, lalu simpan sebagai PDF melalui browser.</p>
+        <label class="block border border-dashed border-brand-border rounded-xl p-5 text-center cursor-pointer hover:border-brand-teal/50 transition">
+          <input id="tools-docx-input" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="convertDocxInBrowser(event)">
+          <span class="block text-sm font-semibold text-slate-200">Pilih dokumen Word (.docx)</span>
+          <span class="block text-[11px] text-slate-500 mt-1">File diproses di browser dan tidak diunggah ke server.</span>
+        </label>
+        <div id="tools-convert-status" class="text-xs text-slate-400 mt-3" aria-live="polite">Belum ada dokumen yang dipilih.</div>
+        <p class="text-[11px] text-slate-500 mt-4">Catatan: setelah pratinjau terbuka, pilih Print / Cetak → Save as PDF. Format kompleks mungkin memerlukan penyesuaian tata letak.</p>
+      </section>
+    </div>
+
     <!-- ===== TAB: ADMIN ===== -->
     <div id="tab-content-admin" class="hidden max-w-3xl mx-auto px-4 py-8">
       <section class="bg-brand-card border border-brand-border rounded-xl p-6 shadow-lg">
@@ -1261,6 +1291,7 @@
     }
 
     if(key==='library'){ switchMainTab('library'); return; }
+    if(key==='tools'){ switchMainTab('tools'); window.scrollTo({top:0,behavior:'smooth'}); return; }
     if(key==='admin'){ switchMainTab('admin'); return; }
   }
 
@@ -1745,6 +1776,7 @@
     setVisible(document.getElementById('tab-content-notes'), tab === 'notes');
     setVisible(document.getElementById('tab-content-library'), tab === 'library', 'flex');
     setVisible(document.getElementById('tab-content-admin'), tab === 'admin');
+    setVisible(document.getElementById('tab-content-tools'), tab === 'tools');
     document.getElementById('maintab-upload-btn').className = tab === 'upload' ? TAB_ACTIVE : TAB_INACTIVE;
     document.getElementById('maintab-notes-btn').className = (tab === 'notes' ? TAB_ACTIVE : TAB_INACTIVE);
     document.getElementById('maintab-library-btn').className = tab === 'library' ? TAB_ACTIVE : TAB_INACTIVE;
@@ -1753,6 +1785,41 @@
     if (tab === 'notes') populateNoteFileSelect();
     if (tab === 'library' && currentUser) loadLibrary(currentUser.uid);
   }
+
+  async function convertDocxInBrowser(event) {
+    const file = event.target.files && event.target.files[0];
+    const status = document.getElementById('tools-convert-status');
+    if (!file || !status) return;
+    status.textContent = 'Memuat pustaka konversi dan menyiapkan dokumen...';
+    try {
+      if (!window.mammoth) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js';
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Pustaka konversi gagal dimuat.'));
+          document.head.appendChild(script);
+        });
+      }
+      const buffer = await file.arrayBuffer();
+      const result = await window.mammoth.convertToHtml({arrayBuffer: buffer});
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) throw new Error('Popup diblokir. Izinkan popup untuk SyncTA lalu coba lagi.');
+      printWindow.document.open();
+      printWindow.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${file.name.replace(/[<>&"]/g, '')}</title><style>
+        @page{size:A4;margin:2.5cm}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#111}
+        p{margin:0 0 8pt;text-align:justify}h1,h2,h3{page-break-after:avoid}table{border-collapse:collapse;width:100%;margin:10pt 0}
+        td,th{border:1px solid #555;padding:5pt;vertical-align:top}img{max-width:100%;height:auto}
+      </style></head><body>${result.value}</body></html>`);
+      printWindow.document.close();
+      status.textContent = 'Pratinjau siap. Di jendela baru pilih Cetak → Save as PDF.';
+    } catch (error) {
+      status.textContent = 'Gagal mengonversi: ' + (error.message || error);
+    } finally {
+      event.target.value = '';
+    }
+  }
+  window.convertDocxInBrowser = convertDocxInBrowser;
 
   // ---------- Upload ----------
   function handleFileSelected(e) {
