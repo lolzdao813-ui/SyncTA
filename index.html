@@ -1843,11 +1843,26 @@
       await loadToolsScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js','mammoth');
       await loadToolsScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js','html2pdf');
       const result = await mammoth.convertToHtml({arrayBuffer: await file.arrayBuffer()});
+      if (!result.value || !result.value.replace(/<[^>]*>/g, '').trim()) {
+        throw new Error('Isi dokumen tidak terbaca. Pastikan file DOCX tidak rusak atau terenkripsi.');
+      }
       const node = document.createElement('div');
-      node.style.cssText = 'font-family:Arial,sans-serif;font-size:12pt;line-height:1.5;color:#111;width:700px;padding:24px;background:#fff';
+      node.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;box-sizing:border-box;font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#111;width:794px;min-height:1123px;padding:80px;background:#fff;opacity:1;pointer-events:none;';
       node.innerHTML = result.value;
-      await html2pdf().set({margin:12,filename:file.name.replace(/\\.docx$/i,'')+'.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(node).save();
-      status.textContent = 'PDF berhasil dibuat dan diunduh.';
+      document.body.appendChild(node);
+      try {
+        await html2pdf().set({
+          margin: 10,
+          filename: file.name.replace(/\\.docx$/i,'') + '.pdf',
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, windowWidth: 794 },
+          pagebreak: { mode: ['css', 'legacy'] },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(node).save();
+      } finally {
+        node.remove();
+      }
+      status.textContent = 'PDF berhasil dibuat dan diunduh. Periksa kembali tata letak sebelum digunakan.';
     } catch (e) { status.textContent = 'Gagal: ' + (e.message || e); }
     finally { event.target.value = ''; }
   }
