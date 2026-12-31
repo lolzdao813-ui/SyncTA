@@ -416,9 +416,10 @@
       <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h12a2 2 0 012 2v15H6a2 2 0 01-2-2V5z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
       <span>Daftar Pustaka</span>
     </button>
-    <button type="button" id="sb-tools" class="sb-btn" onclick="goSidebar('tools')">
+    <div class="sb-label">Tools</div>
+    <button type="button" id="sb-converter" class="sb-btn" onclick="goSidebar('converter')">
       <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.4 2.4-3-3z"/><path d="M5 5l2-2 4 4-2 2z"/></svg>
-      <span>Tools</span>
+      <span>Converter</span>
     </button>
 
     <div id="sb-admin-wrap" class="hidden">
@@ -1014,7 +1015,7 @@
           <div class="w-10 h-10 rounded-xl bg-brand-teal/10 border border-brand-teal/20 text-brand-teal flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.4 2.4-3-3z"/></svg>
           </div>
-          <div><h1 class="text-2xl font-extrabold text-white">Tools</h1><p class="text-xs text-slate-400 mt-1">Peralatan bantu untuk pengelolaan dokumen Tugas Akhir.</p></div>
+          <div><h1 class="text-2xl font-extrabold text-white">Converter</h1><p class="text-xs text-slate-400 mt-1">Konversi dokumen untuk kebutuhan Tugas Akhir.</p></div>
         </div>
       </section>
       <section class="bg-brand-card border border-brand-border rounded-2xl p-5 sm:p-6 shadow-lg max-w-2xl">
@@ -1291,7 +1292,7 @@
     }
 
     if(key==='library'){ switchMainTab('library'); return; }
-    if(key==='tools'){ switchMainTab('tools'); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    if(key==='converter'){ switchMainTab('tools'); window.scrollTo({top:0,behavior:'smooth'}); return; }
     if(key==='admin'){ switchMainTab('admin'); return; }
   }
 
