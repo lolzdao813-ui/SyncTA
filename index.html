@@ -1008,30 +1008,59 @@
     </div>
 
 
-    <!-- ===== TAB: TOOLS ===== -->
-    <div id="tab-content-tools" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- ===== TAB: TOOLS / CONVERTER ===== -->
+    <div id="tab-content-tools" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <section class="mb-6">
         <div class="flex items-center gap-3 mb-2">
           <div class="w-10 h-10 rounded-xl bg-brand-teal/10 border border-brand-teal/20 text-brand-teal flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.4 2.4-3-3z"/></svg>
           </div>
-          <div><h1 class="text-2xl font-extrabold text-white">Converter</h1><p class="text-xs text-slate-400 mt-1">Konversi dokumen untuk kebutuhan Tugas Akhir.</p></div>
+          <div><h1 class="text-2xl font-extrabold text-white">Converter</h1><p class="text-xs text-slate-400 mt-1">Konversi dan kelola dokumen langsung dari browser.</p></div>
+        </div>
+        <div class="rounded-xl border border-brand-teal/20 bg-brand-teal/5 px-4 py-3 text-xs text-slate-300 mt-4">
+          File diproses secara lokal di browser. Tidak dikirim ke server SyncTA.
         </div>
       </section>
-      <section class="bg-brand-card border border-brand-border rounded-2xl p-5 sm:p-6 shadow-lg max-w-2xl">
-        <div class="flex items-center gap-2 mb-2">
-          <svg class="w-5 h-5 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M9 13h8M9 17h8"/></svg>
-          <h2 class="text-base font-bold text-white">Word ke PDF</h2>
-        </div>
-        <p class="text-xs text-slate-400 mb-4">Ubah dokumen .docx menjadi tampilan siap cetak, lalu simpan sebagai PDF melalui browser.</p>
-        <label class="block border border-dashed border-brand-border rounded-xl p-5 text-center cursor-pointer hover:border-brand-teal/50 transition">
-          <input id="tools-docx-input" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="convertDocxInBrowser(event)">
-          <span class="block text-sm font-semibold text-slate-200">Pilih dokumen Word (.docx)</span>
-          <span class="block text-[11px] text-slate-500 mt-1">File diproses di browser dan tidak diunggah ke server.</span>
-        </label>
-        <div id="tools-convert-status" class="text-xs text-slate-400 mt-3" aria-live="polite">Belum ada dokumen yang dipilih.</div>
-        <p class="text-[11px] text-slate-500 mt-4">Catatan: setelah pratinjau terbuka, pilih Print / Cetak → Save as PDF. Format kompleks mungkin memerlukan penyesuaian tata letak.</p>
-      </section>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <section class="bg-brand-card border border-brand-border rounded-2xl p-5">
+          <div class="text-brand-teal text-xs font-bold mb-2">WORD → PDF</div><h2 class="font-bold text-white">Word ke PDF</h2>
+          <p class="text-xs text-slate-400 mt-1 mb-4">Ubah dokumen DOCX menjadi PDF.</p>
+          <input id="tools-docx-input" type="file" accept=".docx" class="block w-full text-xs text-slate-400 mb-3" onchange="convertDocxInBrowser(event)">
+          <p id="tools-convert-status" class="text-[11px] text-slate-500">Pilih file DOCX untuk memulai.</p>
+        </section>
+        <section class="bg-brand-card border border-brand-border rounded-2xl p-5">
+          <div class="text-brand-teal text-xs font-bold mb-2">GAMBAR → PDF</div><h2 class="font-bold text-white">JPG / PNG ke PDF</h2>
+          <p class="text-xs text-slate-400 mt-1 mb-4">Gabungkan beberapa gambar menjadi satu PDF.</p>
+          <input id="tools-images-input" type="file" accept="image/jpeg,image/png" multiple class="block w-full text-xs text-slate-400 mb-3" onchange="convertImagesToPdf(event)">
+          <p id="tools-images-status" class="text-[11px] text-slate-500">Pilih satu atau beberapa gambar.</p>
+        </section>
+        <section class="bg-brand-card border border-brand-border rounded-2xl p-5">
+          <div class="text-brand-teal text-xs font-bold mb-2">PDF → JPG</div><h2 class="font-bold text-white">PDF ke JPG</h2>
+          <p class="text-xs text-slate-400 mt-1 mb-4">Ekspor setiap halaman PDF sebagai gambar JPG dalam ZIP.</p>
+          <input id="tools-pdf-image-input" type="file" accept="application/pdf,.pdf" class="block w-full text-xs text-slate-400 mb-3" onchange="convertPdfToImages(event)">
+          <p id="tools-pdf-image-status" class="text-[11px] text-slate-500">Pilih file PDF.</p>
+        </section>
+        <section class="bg-brand-card border border-brand-border rounded-2xl p-5">
+          <div class="text-brand-teal text-xs font-bold mb-2">PDF → PDF</div><h2 class="font-bold text-white">Gabungkan PDF</h2>
+          <p class="text-xs text-slate-400 mt-1 mb-4">Satukan beberapa file PDF sesuai urutan pilihan.</p>
+          <input id="tools-merge-input" type="file" accept="application/pdf,.pdf" multiple class="block w-full text-xs text-slate-400 mb-3" onchange="mergePdfFiles(event)">
+          <p id="tools-merge-status" class="text-[11px] text-slate-500">Pilih minimal dua file PDF.</p>
+        </section>
+        <section class="bg-brand-card border border-brand-border rounded-2xl p-5">
+          <div class="text-brand-teal text-xs font-bold mb-2">PDF → PNG</div><h2 class="font-bold text-white">PDF ke PNG</h2>
+          <p class="text-xs text-slate-400 mt-1 mb-4">Ekspor halaman PDF menjadi gambar PNG dalam ZIP.</p>
+          <input id="tools-pdf-png-input" type="file" accept="application/pdf,.pdf" class="block w-full text-xs text-slate-400 mb-3" onchange="convertPdfToImages(event,'png')">
+          <p id="tools-pdf-png-status" class="text-[11px] text-slate-500">Pilih file PDF.</p>
+        </section>
+        <section class="bg-brand-card border border-brand-border rounded-2xl p-5">
+          <div class="text-brand-teal text-xs font-bold mb-2">GAMBAR → GAMBAR</div><h2 class="font-bold text-white">PNG ke JPG</h2>
+          <p class="text-xs text-slate-400 mt-1 mb-4">Konversi gambar PNG menjadi JPG.</p>
+          <input id="tools-png-jpg-input" type="file" accept="image/png,.png" class="block w-full text-xs text-slate-400 mb-3" onchange="convertPngToJpg(event)">
+          <p id="tools-png-jpg-status" class="text-[11px] text-slate-500">Pilih file PNG.</p>
+        </section>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-5">Catatan: konversi Word menggunakan pembacaan DOCX berbasis browser sehingga layout dokumen kompleks belum tentu identik dengan Microsoft Word. PDF terenkripsi atau berukuran sangat besar mungkin tidak dapat diproses.</p>
     </div>
 
     <!-- ===== TAB: ADMIN ===== -->
@@ -1787,40 +1816,129 @@
     if (tab === 'library' && currentUser) loadLibrary(currentUser.uid);
   }
 
+  function loadToolsScript(src, globalName) {
+    if (window[globalName]) return Promise.resolve();
+    if (window.__synctaToolScripts && window.__synctaToolScripts[src]) return window.__synctaToolScripts[src];
+    window.__synctaToolScripts = window.__synctaToolScripts || {};
+    window.__synctaToolScripts[src] = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src; script.onload = resolve;
+      script.onerror = () => reject(new Error('Pustaka converter gagal dimuat.'));
+      document.head.appendChild(script);
+    });
+    return window.__synctaToolScripts[src];
+  }
+  function downloadToolBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
   async function convertDocxInBrowser(event) {
     const file = event.target.files && event.target.files[0];
     const status = document.getElementById('tools-convert-status');
     if (!file || !status) return;
-    status.textContent = 'Memuat pustaka konversi dan menyiapkan dokumen...';
+    status.textContent = 'Memproses DOCX...';
     try {
-      if (!window.mammoth) {
-        await new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          script.src = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js';
-          script.onload = resolve;
-          script.onerror = () => reject(new Error('Pustaka konversi gagal dimuat.'));
-          document.head.appendChild(script);
-        });
-      }
-      const buffer = await file.arrayBuffer();
-      const result = await window.mammoth.convertToHtml({arrayBuffer: buffer});
-      const printWindow = window.open('', '_blank');
-      if (!printWindow) throw new Error('Popup diblokir. Izinkan popup untuk SyncTA lalu coba lagi.');
-      printWindow.document.open();
-      printWindow.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${file.name.replace(/[<>&"]/g, '')}</title><style>
-        @page{size:A4;margin:2.5cm}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#111}
-        p{margin:0 0 8pt;text-align:justify}h1,h2,h3{page-break-after:avoid}table{border-collapse:collapse;width:100%;margin:10pt 0}
-        td,th{border:1px solid #555;padding:5pt;vertical-align:top}img{max-width:100%;height:auto}
-      </style></head><body>${result.value}</body></html>`);
-      printWindow.document.close();
-      status.textContent = 'Pratinjau siap. Di jendela baru pilih Cetak → Save as PDF.';
-    } catch (error) {
-      status.textContent = 'Gagal mengonversi: ' + (error.message || error);
-    } finally {
-      event.target.value = '';
-    }
+      await loadToolsScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js','mammoth');
+      await loadToolsScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js','html2pdf');
+      const result = await mammoth.convertToHtml({arrayBuffer: await file.arrayBuffer()});
+      const node = document.createElement('div');
+      node.style.cssText = 'font-family:Arial,sans-serif;font-size:12pt;line-height:1.5;color:#111;width:700px;padding:24px;background:#fff';
+      node.innerHTML = result.value;
+      await html2pdf().set({margin:12,filename:file.name.replace(/\\.docx$/i,'')+'.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(node).save();
+      status.textContent = 'PDF berhasil dibuat dan diunduh.';
+    } catch (e) { status.textContent = 'Gagal: ' + (e.message || e); }
+    finally { event.target.value = ''; }
   }
   window.convertDocxInBrowser = convertDocxInBrowser;
+
+  async function convertImagesToPdf(event) {
+    const files = Array.from(event.target.files || []);
+    const status = document.getElementById('tools-images-status');
+    if (!files.length || !status) return;
+    status.textContent = 'Membuat PDF...';
+    try {
+      await loadToolsScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','jspdf');
+      const {jsPDF} = window.jspdf;
+      let pdf = null;
+      for (const file of files) {
+        const data = await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
+        const img = await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=data;});
+        const orientation = img.width > img.height ? 'landscape' : 'portrait';
+        if (!pdf) pdf = new jsPDF({orientation,unit:'mm',format:'a4'});
+        else pdf.addPage('a4',orientation);
+        const w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight(),scale=Math.min(w/img.width,h/img.height);
+        const iw=img.width*scale,ih=img.height*scale;
+        pdf.addImage(data,file.type==='image/png'?'PNG':'JPEG',(w-iw)/2,(h-ih)/2,iw,ih);
+      }
+      pdf.save('gambar-ke-pdf.pdf'); status.textContent = files.length+' gambar berhasil dijadikan PDF.';
+    } catch(e) { status.textContent='Gagal: '+(e.message||e); }
+    finally { event.target.value=''; }
+  }
+  window.convertImagesToPdf = convertImagesToPdf;
+
+  async function convertPdfToImages(event, format='jpg') {
+    const file=event.target.files&&event.target.files[0];
+    const status=document.getElementById(format==='png'?'tools-pdf-png-status':'tools-pdf-image-status');
+    if(!file||!status)return;
+    status.textContent='Merender halaman PDF...';
+    try{
+      await loadToolsScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');
+      await loadToolsScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+      const zip=new JSZip();
+      for(let n=1;n<=pdf.numPages;n++){
+        status.textContent='Memproses halaman '+n+' dari '+pdf.numPages+'...';
+        const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.7});
+        const canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
+        await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,format==='png'?'image/png':'image/jpeg',.94));
+        zip.file('halaman-'+String(n).padStart(3,'0')+'.'+format,blob);
+      }
+      downloadToolBlob(await zip.generateAsync({type:'blob'}),file.name.replace(/\\.pdf$/i,'')+'-'+format+'.zip');
+      status.textContent=pdf.numPages+' halaman berhasil diekspor.';
+    }catch(e){status.textContent='Gagal: '+(e.message||e);}
+    finally{event.target.value='';}
+  }
+  window.convertPdfToImages = convertPdfToImages;
+
+  async function mergePdfFiles(event) {
+    const files=Array.from(event.target.files||[]),status=document.getElementById('tools-merge-status');
+    if(!status)return;
+    if(files.length<2){status.textContent='Pilih minimal dua file PDF.';return;}
+    status.textContent='Menggabungkan PDF...';
+    try{
+      await loadToolsScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','PDFLib');
+      const merged=await PDFLib.PDFDocument.create();
+      for(const file of files){
+        const src=await PDFLib.PDFDocument.load(await file.arrayBuffer());
+        const pages=await merged.copyPages(src,src.getPageIndices());
+        pages.forEach(p=>merged.addPage(p));
+      }
+      downloadToolBlob(new Blob([await merged.save()],{type:'application/pdf'}),'gabungan-pdf.pdf');
+      status.textContent=files.length+' file berhasil digabungkan.';
+    }catch(e){status.textContent='Gagal: '+(e.message||e);}
+    finally{event.target.value='';}
+  }
+  window.mergePdfFiles = mergePdfFiles;
+
+  async function convertPngToJpg(event) {
+    const file=event.target.files&&event.target.files[0],status=document.getElementById('tools-png-jpg-status');
+    if(!file||!status)return;
+    status.textContent='Mengonversi gambar...';
+    try{
+      const img=await createImageBitmap(file),canvas=document.createElement('canvas');
+      canvas.width=img.width;canvas.height=img.height;
+      const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
+      downloadToolBlob(blob,file.name.replace(/\\.png$/i,'')+'.jpg');
+      status.textContent='JPG berhasil dibuat.';
+    }catch(e){status.textContent='Gagal: '+(e.message||e);}
+    finally{event.target.value='';}
+  }
+  window.convertPngToJpg = convertPngToJpg;
 
   // ---------- Upload ----------
   function handleFileSelected(e) {
